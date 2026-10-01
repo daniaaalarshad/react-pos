@@ -8,13 +8,13 @@ import {entryInput,ledgerTotals} from './customer-ledger.js';
 
 const app=express();
 app.disable('x-powered-by');
-// Local access remains the default; production hosting is configured separately.
+// Allow local development and the deployed Render app.
 app.use((req,res,next)=>{
   const host=req.headers.host?.split(':')[0];
-  if(!['localhost','127.0.0.1'].includes(host)) return res.status(403).json({error:'Local access only.'});
+  if(!['localhost','127.0.0.1','192.168.1.233','react-pos-l5f7.onrender.com'].includes(host)) return res.status(403).json({error:'Host not allowed.'});
   const origin=req.headers.origin;
   if(origin){
-    try {if(!['localhost','127.0.0.1'].includes(new URL(origin).hostname)) throw new Error();}
+    try {if(!['localhost','127.0.0.1'].includes(new URL(origin).hostname)&&origin!=='https://react-pos-l5f7.onrender.com') throw new Error();}
     catch {return res.status(403).json({error:'Origin not allowed.'});}
   }
   res.set('Cache-Control','no-store');next();
@@ -122,5 +122,5 @@ app.use((error,req,res,_next)=>{
     ?'Database unavailable. Please try again.'
     :'The database could not confirm the save. Please retry with the same details.'});
 });
-const server=app.listen(Number(process.env.PORT||3001),'127.0.0.1',()=>console.log(`POS API listening on http://127.0.0.1:${server.address().port}`));
+const server=app.listen(Number(process.env.PORT||3001),'0.0.0.0',()=>console.log(`POS API listening on http://127.0.0.1:${server.address().port}`));
 for(const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>server.close(async()=>{await pool?.end();process.exit(0);}));
