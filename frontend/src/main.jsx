@@ -18,7 +18,7 @@ function AppRoutes(){
 
 function StartPage(){
  useEffect(()=>{document.title='Welcome | D-POS'},[]);
- return <main className="start-page"><div className="launcher-heading"><div className="eyebrow">D-POS</div><h1>Welcome</h1><p>Select a workspace to get started.</p></div><nav className="main-menu-grid" aria-label="Main menu"><Link className="launcher-button launcher-register" to={pagePaths.Home}><Monitor size={56} strokeWidth={1.5}/><strong>POS</strong><span>Open dashboard <ArrowRight size={18}/></span></Link><Link className="launcher-button" to="/gurrai"><Files size={56} strokeWidth={1.5}/><strong>Gurrai System</strong><span>Open workspace <ArrowRight size={18}/></span></Link></nav></main>;
+ return <main className="start-page"><div className="launcher-heading"><div className="eyebrow">D-POS</div><h1>Welcome</h1><p>Select a workspace to get started.</p></div><nav className="main-menu-grid" aria-label="Main menu"><Link className="launcher-button" to="/gurrai"><Files size={56} strokeWidth={1.5}/><strong>Gurrai System</strong><span>Open workspace <ArrowRight size={18}/></span></Link></nav></main>;
 }
 
 

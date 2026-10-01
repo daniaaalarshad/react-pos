@@ -33,7 +33,7 @@
 .database-status{display:flex;align-items:center;justify-content:center;gap:20px;padding:16px 24px;background:#fff3dc;color:#795b23;font-size:13px;flex-wrap:wrap}
 
 .start-page{margin:0;width:100%;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:32px 20px}
-.main-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;width:min(100%,840px)}
+.main-menu-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;width:min(100%,408px)}
 .main-menu-grid .launcher-button{grid-column:auto;min-height:260px}
 .main-menu-grid .launcher-button strong{font-size:32px}
 .main-menu-grid .launcher-button span{display:flex;align-items:center;gap:10px}
