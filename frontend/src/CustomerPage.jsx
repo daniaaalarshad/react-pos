@@ -6,7 +6,7 @@ import {money} from './money';
 
 function localDateTime(value){
  const date=new Date(value);
- return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}:${String(date.getSeconds()).padStart(2,'0')}.${String(date.getMilliseconds()).padStart(3,'0')}`;
+ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
 }
 
 export default function CustomerPage(){
@@ -52,7 +52,7 @@ export default function CustomerPage(){
   <form key={formKey} onSubmit={save}><div className="eyebrow">{account?.customer.name}</div><h2>{editing?'Edit '+type:type==='sale'?'New sale':'Record payment'}</h2><p className="muted">{type==='sale'?'This amount adds to the customer’s balance.':'This amount reduces the customer’s balance.'}</p>
    {editing&&<p className="muted">Editing this {type}. Saving updates the customer balance.</p>}
    <label>Amount (PKR)<input name="amount" type="number" min="0.01" max="999999" step="0.01" defaultValue={editing?.amount} required autoFocus disabled={saving}/></label>
-   <label>Date and time<input name="date" type="datetime-local" step="0.001" defaultValue={entryDate} required disabled={saving}/><small>Uses your device’s local time.</small></label>
+   <label>Date and time<input name="date" type="datetime-local" step="60" defaultValue={entryDate} required disabled={saving}/><small>Uses your device’s local time.</small></label>
    <label>{type==='sale'?'Sale description':'Payment note (optional)'}{type==='sale'?<textarea name="description" defaultValue={editing?.description} onInput={event=>{event.currentTarget.style.height="auto";event.currentTarget.style.height=`${event.currentTarget.scrollHeight}px`}} required placeholder="What was sold?" disabled={saving}/>:<input name="description" defaultValue={editing?.description} maxLength={300} placeholder="e.g. Cash payment" disabled={saving}/>}</label>
    {formError&&<p className="error" role="alert">{formError}</p>}<button className="primary full" disabled={saving}>{saving?'Saving...':type==='sale'?'Save sale':'Save payment'}</button>
   </form>
