@@ -50,13 +50,21 @@ app.post('/api/customers/:id/entries',async(req,res)=>{
   const entry=entryInput(req.body||{});
   const customer=await database().query('SELECT id FROM counter_pos.customers WHERE id=$1 AND user_id=$2',[customerId,req.user.id]);
   if(!customer.rowCount) throw new ApiError(404,'Customer not found.');
-  const result=await database().query('INSERT INTO counter_pos.customer_entries (id,customer_id,type,amount_paisa,description,user_id) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (user_id,id) DO NOTHING RETURNING id',[entry.id,customerId,entry.type,entry.amount_paisa,entry.description,req.user.id]);
+  const result=await database().query('INSERT INTO counter_pos.customer_entries (id,customer_id,type,amount_paisa,description,user_id,date) VALUES ($1,$2,$3,$4,$5,$6,COALESCE($7::timestamptz,now())) ON CONFLICT (user_id,id) DO NOTHING RETURNING id',[entry.id,customerId,entry.type,entry.amount_paisa,entry.description,req.user.id,entry.date]);
   if(!result.rowCount){
-    const previous=(await database().query('SELECT customer_id,type,amount_paisa,description FROM counter_pos.customer_entries WHERE id=$1 AND user_id=$2',[entry.id,req.user.id])).rows[0];
+    const previous=(await database().query('SELECT customer_id,type,amount_paisa,description,date FROM counter_pos.customer_entries WHERE id=$1 AND user_id=$2',[entry.id,req.user.id])).rows[0];
     if(!previous) throw new ApiError(503,'The database did not confirm the entry. Retry with the same details.');
-    if(previous.customer_id!==customerId||previous.type!==entry.type||previous.amount_paisa!==entry.amount_paisa||previous.description!==entry.description) throw new ApiError(409,'This entry reference was already used. Reopen the form and try again.');
+    if(previous.customer_id!==customerId||previous.type!==entry.type||previous.amount_paisa!==entry.amount_paisa||previous.description!==entry.description||(entry.date&&new Date(previous.date).toISOString()!==entry.date)) throw new ApiError(409,'This entry reference was already used. Reopen the form and try again.');
   }
   res.status(result.rowCount?201:200).json({ok:true});
+});
+app.put('/api/customers/:id/entries/:entryId',async(req,res)=>{
+  const customerId=integer(Number(req.params.id),'customer ID',1,2147483647);
+  const entry=entryInput({...req.body,id:req.params.entryId});
+  if(!entry.date) throw new ApiError(400,'Enter a valid date and time.');
+  const result=await database().query('UPDATE counter_pos.customer_entries SET amount_paisa=$1,description=$2,date=$3 WHERE id=$4 AND customer_id=$5 AND user_id=$6 AND type=$7 RETURNING id',[entry.amount_paisa,entry.description,entry.date,entry.id,customerId,req.user.id,entry.type]);
+  if(!result.rowCount) throw new ApiError(404,'Sale or payment not found.');
+  res.json({ok:true});
 });
 app.post('/api/customers',async(req,res)=>{
   const data=[text(req.body?.name,'customer name'),text(req.body?.phone,'phone',50,true),text(req.body?.address,'address',300,true)];
