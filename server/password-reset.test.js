@@ -51,7 +51,7 @@ test('reset links are hashed, expire, are single use, and revoke sessions',async
 });
 
 test('missing email configuration fails closed',()=>{
- const names=['APP_URL','RESEND_API_KEY','RESET_EMAIL_FROM'],previous=names.map(name=>process.env[name]);
+ const names=['APP_URL','BREVO_API_KEY','RESET_EMAIL_FROM'],previous=names.map(name=>process.env[name]);
  try{for(const name of names)delete process.env[name];assert.throws(()=>resetEmailConfig());}
  finally{names.forEach((name,i)=>{if(previous[i]===undefined)delete process.env[name];else process.env[name]=previous[i]})}
 });

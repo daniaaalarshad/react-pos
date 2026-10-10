@@ -83,10 +83,10 @@ Before deploying, run `npm run db:setup --prefix server` against the same databa
 Configure these server environment variables on Render:
 
 - `APP_URL=https://react-pos-l5f7.onrender.com` (locally use the browser-facing frontend URL).
-- `RESEND_API_KEY`: your Resend sending API key.
-- `RESET_EMAIL_FROM`: a sender address on a domain verified in your Resend account, such as `Gurrai System <accounts@yourdomain.com>`.
+- `BREVO_API_KEY`: create a Brevo API key under **SMTP & API > API Keys**. Use an API key, not an SMTP key.
+- `RESET_EMAIL_FROM`: add and verify an email address you control in Brevo **Settings > Senders, Domains, IPs > Senders**, then use `D-POS <your-verified-email@example.com>` (a plain email address also works). Ensure transactional sending is activated on your Brevo account.
 
-See [Resend's email API](https://resend.com/docs/api-reference/emails/send-email). Save and redeploy after setting these values. The Render subdomain hosts the app; it is not a sender domain you control. No email credentials belong in frontend variables or Git. Without configuration, the reset form reports that password reset is unavailable. Provider delivery failures are logged without exposing the recipient or token; check provider delivery logs if a message does not arrive.
+See [Brevo’s transactional email API](https://developers.brevo.com/reference/send-transac-email). The server uses HTTPS rather than SMTP and checks that the provider accepted the message. Save and redeploy after setting these values. The Render subdomain hosts the app; it is not a sender domain you control. No email credentials belong in frontend variables or Git. Without configuration, the reset form reports that password reset is unavailable. Provider delivery failures are logged without exposing the recipient or token; check provider delivery logs if a message does not arrive.
 
 Verify delivery using an account you control, follow its link, choose a new password, and confirm that the old password and old sessions no longer work. Automated tests use a database double and do not send real email.
 
