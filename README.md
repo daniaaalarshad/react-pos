@@ -60,7 +60,7 @@ pnpm --dir server start
 
 `pnpm --dir server start` serves the built frontend and API on `http://127.0.0.1:3001`, including the SPA route fallback. Vite proxies `/api` in development. `vite preview` alone does not serve the backend.
 
-The API is bound to loopback and rejects non-local hosts/origins. Business admin authentication is implemented. Public deployment still needs HTTPS and an explicit host/origin configuration; set NODE_ENV=production for Secure session cookies. Password reset, email verification, and additional staff accounts are not implemented.
+The API listens on `0.0.0.0` and allows the configured local and Render hosts/origins. Set NODE_ENV=production for Secure session cookies. Business admin authentication and email password reset are implemented; password reset requires the configuration below. Email verification and additional staff accounts are not implemented.
 
 ## Verification
 
@@ -73,6 +73,22 @@ After setup, create a category, supplier, and product; record a sale; reload to 
 Open `/signup` to register a business name, admin name, email, and password (12–128 characters). Use `/login` to sign in; the POS register remains at `/register`. Each account owns a business workspace. All business tables share one database and use `user_id`; the server obtains that ID from the verified session, never from browser-supplied ownership fields. Composite foreign keys prevent products and Gurrai entries from referencing another user's records. Names and SKUs are unique within a user, not across businesses.
 
 Passwords use salted scrypt hashes. Sessions use random opaque HttpOnly, SameSite=Strict cookies; only token hashes are stored, with a 12-hour expiry. Logout revokes the session. Authentication attempts are limited per IP in each API process. Multi-instance hosting should use a shared rate limiter and properly configured trusted proxies.
+
+## Password reset setup
+
+The login page includes **Forgot password?**. Email links open `/reset-password`, expire after 30 minutes, and work once. A successful reset revokes existing sessions. Tokens are stored only as SHA-256 hashes; the raw token stays in the email link's URL fragment, not server access logs. Requests return the same confirmation for registered and unknown addresses, with a one-minute per-account email cooldown.
+
+Before deploying, run `npm run db:setup --prefix server` against the same database Render uses. This adds the password-reset table without replacing existing data.
+
+Configure these server environment variables on Render:
+
+- `APP_URL=https://react-pos-l5f7.onrender.com` (locally use the browser-facing frontend URL).
+- `RESEND_API_KEY`: your Resend sending API key.
+- `RESET_EMAIL_FROM`: a sender address on a domain verified in your Resend account, such as `Gurrai System <accounts@yourdomain.com>`.
+
+See [Resend's email API](https://resend.com/docs/api-reference/emails/send-email). Save and redeploy after setting these values. The Render subdomain hosts the app; it is not a sender domain you control. No email credentials belong in frontend variables or Git. Without configuration, the reset form reports that password reset is unavailable. Provider delivery failures are logged without exposing the recipient or token; check provider delivery logs if a message does not arrive.
+
+Verify delivery using an account you control, follow its link, choose a new password, and confirm that the old password and old sessions no longer work. Automated tests use a database double and do not send real email.
 
 Run `pnpm --dir server db:setup` before starting the API. The versioned migration preserves old data under a disabled, unassigned user. Registration always starts empty and cannot claim existing records. To assign the previous workspace to its owner, register that owner's account, leave it empty, and run this operator-only command from the repository root:
 

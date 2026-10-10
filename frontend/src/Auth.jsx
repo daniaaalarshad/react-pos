@@ -1,6 +1,7 @@
 import React,{createContext,useContext,useEffect,useState} from 'react';
 import {Link,Navigate,useLocation} from 'react-router';
 import {api} from './api';
+import PasswordReset from './PasswordReset';
 const AuthContext=createContext(null);
 export const useAuth=()=>useContext(AuthContext);
 export default function Auth({children}){
@@ -9,6 +10,7 @@ export default function Auth({children}){
  async function check(){setLoading(true);setError('');try{setUser((await api('/auth/me')).user)}catch(e){if(e.status!==401)setError(e.message)}finally{setLoading(false)}}
  useEffect(()=>{check();const expired=()=>setUser(null);window.addEventListener('session-expired',expired);return ()=>window.removeEventListener('session-expired',expired)},[]);
  async function logout(){setBusy(true);setError('');try{await api('/auth/logout',{method:'POST',body:{}});setUser(null)}catch(e){setError(e.message)}finally{setBusy(false)}}
+ if(['/forgot-password','/reset-password'].includes(location.pathname))return <PasswordReset key={location.pathname} reset={location.pathname==='/reset-password'} onReset={()=>setUser(null)}/>;
  if(loading)return <main className="start-page"><p className="account-notice" role="status">Loading your account...</p></main>;
  if(!user&&error)return <main className="start-page"><p className="account-notice" role="alert">{error}</p><button className="primary" onClick={check}>Retry</button></main>;
  if(!user)return ['/login','/signup'].includes(location.pathname)?<AuthForm key={location.pathname} register={location.pathname==='/signup'} onSuccess={setUser}/>:<Navigate to="/login" replace/>;
@@ -23,6 +25,7 @@ function AuthForm({register,onSuccess}){
   <label>Email<input name="email" type="email" autoComplete="username" required maxLength={254} disabled={busy}/></label>
   <label>Password<input name="password" type="password" autoComplete={register?'new-password':'current-password'} required minLength={12} maxLength={128} disabled={busy}/></label>
   {register&&<p className="auth-help">Use 12–128 characters.</p>}
+  {!register&&<p className="auth-help"><Link to="/forgot-password">Forgot password?</Link></p>}
   {error&&<p className="error" role="alert">{error}</p>}
   <button className="primary full" disabled={busy}>{busy?'Please wait...':register?'Create account':'Sign in'}</button>
  </form><p className="auth-switch">{register?'Already registered?':'New business?'} <Link to={register?'/login':'/signup'}>{register?'Sign in':'Create an account'}</Link></p></section></main>;
