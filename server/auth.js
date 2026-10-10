@@ -1,6 +1,7 @@
 import {randomBytes,randomUUID,createHash,scrypt,timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import {ApiError,text} from './validation.js';
+import {installPasswordReset} from './password-reset.js';
 const derive=promisify(scrypt);
 const hashToken=token=>createHash('sha256').update(token).digest('hex');
 const cookieOptions=()=>({httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',path:'/'});
@@ -47,6 +48,7 @@ export function installAuth(app,database){
   if(entry.count>30){res.set('Retry-After','900');throw new ApiError(429,'Too many attempts. Try again in 15 minutes.');}
   next();
  }
+ installPasswordReset(app,database,limit,passwordHash);
  app.post('/api/auth/register',limit,async(req,res)=>{
   const {email,password}=credentials(req.body);
   const business=text(req.body.businessName,'business name',100),name=text(req.body.name,'name',80);

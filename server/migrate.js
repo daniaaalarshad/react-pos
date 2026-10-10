@@ -14,6 +14,11 @@ try {
       await client.query(await readFile(new URL('./auth-schema.sql',import.meta.url),'utf8'));
       await client.query("INSERT INTO counter_pos.migrations(name) VALUES ('user-auth-v1')");
     }
+    const resets=await client.query("SELECT name FROM counter_pos.migrations WHERE name='password-reset-v1'");
+    if(!resets.rowCount){
+      await client.query(await readFile(new URL('./password-reset-schema.sql',import.meta.url),'utf8'));
+      await client.query("INSERT INTO counter_pos.migrations(name) VALUES ('password-reset-v1')");
+    }
     await client.query('COMMIT');
     console.log('D-POS schema is ready.');
   } catch(error) {await client.query('ROLLBACK');throw error;} finally {client.release();}
