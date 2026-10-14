@@ -1,5 +1,5 @@
 import express from "express";
-import { installAuth } from "./auth.js";
+import { installAuth, passwordMatches } from "./auth.js";
 import { fileURLToPath } from "node:url";
 import { createPool } from "./db.js";
 import { ApiError, integer, productInput, text } from "./validation.js";
@@ -170,6 +170,33 @@ app.put("/api/customers/:id/entries/:entryId", async (req, res) => {
       req.user.id,
       entry.type,
     ],
+  );
+  if (!result.rowCount) throw new ApiError(404, "Sale or payment not found.");
+  res.json({ ok: true });
+});
+app.delete("/api/customers/:id/entries/:entryId", async (req, res) => {
+  const customerId = integer(
+    Number(req.params.id),
+    "customer ID",
+    1,
+    2147483647,
+  );
+  const password = req.body?.password;
+  if (typeof password !== "string" || password.length < 12 || password.length > 128)
+    throw new ApiError(400, "Enter your account password.");
+  const user = await database().query(
+    "SELECT password_hash FROM counter_pos.users WHERE id=$1",
+    [req.user.id],
+  );
+  if (
+    !user.rowCount ||
+    !user.rows[0].password_hash ||
+    !(await passwordMatches(password, user.rows[0].password_hash))
+  )
+    throw new ApiError(403, "Account password is incorrect.");
+  const result = await database().query(
+    "DELETE FROM counter_pos.customer_entries WHERE id=$1 AND customer_id=$2 AND user_id=$3 RETURNING id",
+    [req.params.entryId, customerId, req.user.id],
   );
   if (!result.rowCount) throw new ApiError(404, "Sale or payment not found.");
   res.json({ ok: true });
