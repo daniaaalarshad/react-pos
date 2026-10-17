@@ -1,5 +1,5 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 import { api } from "./src/api.js";
 
 test("database errors are propagated instead of reporting a successful save", async (t) => {

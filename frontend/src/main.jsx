@@ -1,28 +1,30 @@
-import React, { useEffect, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
 import {
-  Home,
-  Monitor,
-  Files,
-  LayoutGrid,
-  Package,
-  Tags,
-  Truck,
-  Search,
-  Plus,
-  Minus,
-  X,
-  ArrowUpRight,
   ArrowRight,
-  CreditCard,
+  ArrowUpRight,
   Banknote,
   Check,
-  Store,
   ChevronDown,
-  Trash2,
+  CreditCard,
+  Files,
+  Home,
+  LayoutGrid,
+  Minus,
+  Monitor,
+  Package,
   Pencil,
+  Plus,
   Receipt,
+  Search,
+  Store,
+  Tags,
+  Trash2,
+  Truck,
+  X,
 } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+
+import { createRoot } from "react-dom/client";
+
 import {
   BrowserRouter,
   Link,
@@ -31,13 +33,13 @@ import {
   useRoutes,
   useSearchParams,
 } from "react-router";
-import "./styles.css";
+import Auth, { useAuth } from "./Auth";
 import { api } from "./api";
+import CustomerPage from "./CustomerPage";
+import GurraiPage from "./GurraiPage";
 import { money } from "./money";
 import SalesPage from "./SalesPage";
-import GurraiPage from "./GurraiPage";
-import CustomerPage from "./CustomerPage";
-import Auth, { useAuth } from "./Auth";
+import "./styles.css";
 
 const pagePaths = {
   Home: "/pos",
@@ -165,34 +167,36 @@ function App({ page }) {
     document.title = `${page} | D-POS`;
   }, [location.pathname, page]);
   const add = (p) => {
-    const current = saleItems.find((i) => i.id === p.id);
-    if ((current?.quantity || 0) >= p.stock)
-      return notify("No more stock available");
-    setSaleItems(
-      current
-        ? saleItems.map((i) =>
-            i.id === p.id ? { ...i, quantity: i.quantity + 1 } : i,
-          )
-        : [...saleItems, { ...p, quantity: 1 }],
+    const current = saleItems.find((item) => item.id === p.id);
+
+    if ((current?.quantity || 0) >= p.stock) {
+      notify("No more stock available");
+      return;
+    }
+
+    if (!current) {
+      setSaleItems((items) => [...items, { ...p, quantity: 1 }]);
+      return;
+    }
+
+    setSaleItems((items) =>
+      items.map((item) =>
+        item.id === p.id ? { ...item, quantity: item.quantity + 1 } : item,
+      ),
     );
   };
   const change = (id, n) =>
-    setSaleItems(
-      saleItems.flatMap((i) =>
-        i.id !== id
-          ? [i]
-          : i.quantity + n <= 0
-            ? []
-            : [
-                {
-                  ...i,
-                  quantity: Math.min(
-                    i.quantity + n,
-                    products.find((p) => p.id === id)?.stock || 0,
-                  ),
-                },
-              ],
-      ),
+    setSaleItems((items) =>
+      items.flatMap((item) => {
+        if (item.id !== id) return [item];
+
+        const quantity = item.quantity + n;
+        if (quantity <= 0) return [];
+
+        const stock = products.find((product) => product.id === id)?.stock || 0;
+
+        return [{ ...item, quantity: Math.min(quantity, stock) }];
+      }),
     );
   const subtotal = saleItems.reduce((n, p) => n + p.price * p.quantity, 0),
     total = subtotal,
@@ -216,17 +220,20 @@ function App({ page }) {
       d.previousStock = modal.item?.stock;
       d.color = modal.item?.color || "#edf2f8";
     }
-    const resource = {
+    const resourceByType = {
       product: "products",
       category: "categories",
       supplier: "suppliers",
-    }[modal.type];
+    };
+    const resource = resourceByType[modal.type];
+    const method = modal.item ? "PUT" : "POST";
+    const url = modal.item ? `/${resource}/${modal.item.id}` : `/${resource}`;
     submitting.current = true;
     setBusy(true);
     setError("");
     try {
-      await api(`/${resource}${modal.item ? `/${modal.item.id}` : ""}`, {
-        method: modal.item ? "PUT" : "POST",
+      await api(url, {
+        method,
         body: d,
       });
       if (modal.type === "product") setSaleItems([]);
@@ -272,21 +279,27 @@ function App({ page }) {
   }
   async function deleteItem() {
     if (submitting.current) return;
-    const target = modal.item,
-      isProduct = modal.type === "delete-product";
+    const target = modal.item;
+    const isProduct = modal.type === "delete-product";
+    const url = isProduct ? `/products/${target.id}` : "/categories";
+    const options = { method: "DELETE" };
+
+    if (!isProduct) options.body = { name: target.name };
+
     submitting.current = true;
     setBusy(true);
     setError("");
     try {
-      await api(isProduct ? `/products/${target.id}` : "/categories", {
-        method: "DELETE",
-        ...(isProduct ? {} : { body: { name: target.name } }),
-      });
-      if (isProduct)
+      await api(url, options);
+
+      if (isProduct) {
         setSaleItems((items) => items.filter((item) => item.id !== target.id));
-      else if (category === target.name) setCategory("All items");
+      } else if (category === target.name) {
+        setCategory("All items");
+      }
+
       setModal(null);
-      notify(isProduct ? "Product deleted" : "Category deleted");
+      notify(`${isProduct ? "Product" : "Category"} deleted`);
       await refresh();
     } catch (error) {
       setError(error.message);
@@ -304,6 +317,58 @@ function App({ page }) {
     ["Categories", Tags],
     ["Suppliers", Truck],
   ];
+  const pageDetails = {
+    Register: {
+      eyebrow: "POINT OF SALE",
+      title: "Sales register",
+      description: "Search a product or enter a SKU to record a sale.",
+    },
+    Sales: {
+      eyebrow: "YOUR STORE, AT A GLANCE",
+      title: "Sales",
+      description: "All recorded sales, newest first.",
+    },
+    Overview: {
+      eyebrow: "YOUR STORE, AT A GLANCE",
+      title: "Overview",
+      description: "A little clarity for your everyday business.",
+    },
+    Products: {
+      eyebrow: "YOUR STORE, AT A GLANCE",
+      title: "Products",
+      description: "Keep your shelves stocked and your catalog organized.",
+    },
+    Categories: {
+      eyebrow: "YOUR STORE, AT A GLANCE",
+      title: "Categories",
+      description: "A place for everything in your store.",
+    },
+    Suppliers: {
+      eyebrow: "YOUR STORE, AT A GLANCE",
+      title: "Suppliers list",
+      description: "Good relationships start with good records.",
+    },
+  };
+  const inventoryTypeByPage = {
+    Products: "product",
+    Categories: "category",
+    Suppliers: "supplier",
+  };
+  const currentPage = pageDetails[page];
+  const inventoryType = inventoryTypeByPage[page];
+  const isDeleteModal = modal?.type.startsWith("delete-") ?? false;
+  const isPaymentModal = modal?.type === "payment";
+  const isProductDelete = modal?.type === "delete-product";
+  const modalLabel = isDeleteModal
+    ? "Confirm deletion"
+    : isPaymentModal
+      ? "Complete payment"
+      : `Add or edit ${modal?.type}`;
+  const deleteItemLabel = isProductDelete ? "product" : "category";
+  const deleteDescription = isProductDelete
+    ? "It will be removed from the catalog and current sale. Past sales will retain their details."
+    : "This category must have no products before it can be deleted.";
+
   return (
     <div className={page === "Home" ? "app home-app" : "app"}>
       <aside className="sidebar">
@@ -443,55 +508,17 @@ function App({ page }) {
             <section className="content">
               <div className="page-heading">
                 <div>
-                  <div className="eyebrow">
-                    {page === "Register"
-                      ? "POINT OF SALE"
-                      : "YOUR STORE, AT A GLANCE"}
-                  </div>
-                  <h1>
-                    {page === "Register"
-                      ? "Sales register"
-                      : page === "Suppliers"
-                        ? "Suppliers list"
-                        : page}
-                  </h1>
-                  <p>
-                    {
-                      {
-                        Register:
-                          "Search a product or enter a SKU to record a sale.",
-                        Sales: "All recorded sales, newest first.",
-                        Overview:
-                          "A little clarity for your everyday business.",
-                        Products:
-                          "Keep your shelves stocked and your catalog organized.",
-                        Categories: "A place for everything in your store.",
-                        Suppliers:
-                          "Good relationships start with good records.",
-                      }[page]
-                    }
-                  </p>
+                  <div className="eyebrow">{currentPage.eyebrow}</div>
+                  <h1>{currentPage.title}</h1>
+                  <p>{currentPage.description}</p>
                 </div>
-                {["Products", "Categories", "Suppliers"].includes(page) && (
+                {inventoryType && (
                   <button
                     disabled={loading || !!databaseError || busy}
                     className="primary"
-                    onClick={() =>
-                      open(
-                        page === "Products"
-                          ? "product"
-                          : page === "Categories"
-                            ? "category"
-                            : "supplier",
-                      )
-                    }
+                    onClick={() => open(inventoryType)}
                   >
-                    <Plus size={17} /> Add{" "}
-                    {page === "Categories"
-                      ? "category"
-                      : page === "Products"
-                        ? "product"
-                        : "supplier"}
+                    <Plus size={17} /> Add {inventoryType}
                   </button>
                 )}
               </div>
@@ -911,13 +938,7 @@ function App({ page }) {
             className="modal"
             role="dialog"
             aria-modal="true"
-            aria-label={
-              modal.type.startsWith("delete-")
-                ? "Confirm deletion"
-                : modal.type === "payment"
-                  ? "Complete payment"
-                  : `Add or edit ${modal.type}`
-            }
+            aria-label={modalLabel}
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -929,17 +950,11 @@ function App({ page }) {
             >
               <X size={20} />
             </button>
-            {modal.type.startsWith("delete-") ? (
+            {isDeleteModal && (
               <>
-                <h2>
-                  Delete{" "}
-                  {modal.type === "delete-product" ? "product" : "category"}?
-                </h2>
+                <h2>Delete {deleteItemLabel}?</h2>
                 <p className="muted">
-                  Delete <strong>{modal.item.name}</strong>?{" "}
-                  {modal.type === "delete-product"
-                    ? "It will be removed from the catalog and current sale. Past sales will retain their details."
-                    : "This category must have no products before it can be deleted."}
+                  Delete <strong>{modal.item.name}</strong>? {deleteDescription}
                 </p>
                 {error && (
                   <p className="error" role="alert">
@@ -964,7 +979,8 @@ function App({ page }) {
                   </button>
                 </div>
               </>
-            ) : modal.type === "payment" ? (
+            )}
+            {isPaymentModal && (
               <>
                 <div className="eyebrow">REGISTER PAYMENT</div>
                 <h2>Complete payment</h2>
@@ -1000,7 +1016,8 @@ function App({ page }) {
                   <ArrowRight size={17} />
                 </button>
               </>
-            ) : (
+            )}
+            {!isDeleteModal && !isPaymentModal && (
               <form onSubmit={save}>
                 <div className="eyebrow">BACKOFFICE</div>
                 <h2>
@@ -1019,7 +1036,7 @@ function App({ page }) {
                     defaultValue={modal.item?.name}
                   />
                 </label>
-                {modal.type === "product" ? (
+                {modal.type === "product" && (
                   <>
                     <div className="form-row">
                       <label>
@@ -1099,7 +1116,8 @@ function App({ page }) {
                       </label>
                     </div>
                   </>
-                ) : modal.type === "supplier" ? (
+                )}
+                {modal.type === "supplier" && (
                   <>
                     <label>
                       Email
@@ -1118,7 +1136,7 @@ function App({ page }) {
                       />
                     </label>
                   </>
-                ) : null}
+                )}
                 {error && <p className="error">{error}</p>}
                 <button className="primary full" disabled={busy} type="submit">
                   <Check size={17} /> Save {modal.type}

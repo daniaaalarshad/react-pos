@@ -1,6 +1,6 @@
-import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import test from "node:test";
 import express from "express";
 import { installAuth, passwordHash } from "./auth.js";
 
@@ -80,6 +80,7 @@ test("mobile and browser sessions support registration, login, restore and logou
   assert.equal(login.cookie, null);
   assert.equal(sessions.get(digest(login.data.token)), "existing");
   assert.equal(sessions.has(login.data.token), false);
+
   const bearer = { Authorization: `Bearer ${login.data.token}` };
   assert.equal(
     (await request("/me", { headers: bearer })).data.user.id,
