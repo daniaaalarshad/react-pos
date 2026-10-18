@@ -330,11 +330,18 @@ app.use((error, req, res, _next) => {
 		return res.status(413).json({ error: "Request too large." });
 	if (error.code === "23505")
 		return res.status(409).json({ error: "That name or SKU already exists." });
-	if (["23503", "23514", "22001", "22003"].includes(error.code))
-		return res.status(400).json({
-			error:
-				"Invalid data or missing category/supplier. Refresh and try again.",
+	if (["23503", "23514", "22001", "22003"].includes(error.code)) {
+		console.error("Database constraint rejected request:", {
+			method: req.method,
+			path: req.path,
+			code: error.code,
+			constraint: error.constraint,
+			table: error.table,
 		});
+		return res.status(400).json({
+			error: "The database rejected this save. Refresh and try again.",
+		});
+	}
 	console.error("Database request failed:", error.code || "unexpected error");
 	res.status(503).json({
 		error:
