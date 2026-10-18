@@ -17,11 +17,16 @@ CREATE TABLE IF NOT EXISTS counter_pos.customer_entries (
   customer_id integer NOT NULL REFERENCES counter_pos.customers(id),
   type text NOT NULL CHECK (type IN ('sale', 'payment')),
   amount_paisa integer NOT NULL CHECK (
-    amount_paisa BETWEEN 1 AND 99999900
+    amount_paisa BETWEEN 1 AND 1000000000
   ),
   description text NOT NULL DEFAULT '',
   date timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE counter_pos.customer_entries
+DROP CONSTRAINT IF EXISTS customer_entries_amount_paisa_check;
+ALTER TABLE counter_pos.customer_entries
+ADD CONSTRAINT customer_entries_amount_paisa_check
+CHECK (amount_paisa BETWEEN 1 AND 1000000000);
 ALTER TABLE counter_pos.customer_entries DROP CONSTRAINT IF EXISTS customer_entries_description_check;
 CREATE INDEX IF NOT EXISTS customer_entries_customer ON counter_pos.customer_entries(customer_id, date);
 CREATE UNIQUE INDEX IF NOT EXISTS category_name_unique ON counter_pos.categories (lower(name));

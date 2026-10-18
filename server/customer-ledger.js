@@ -15,12 +15,12 @@ export function entryInput(body) {
 		typeof amount !== "number" ||
 		!Number.isFinite(amount) ||
 		amount <= 0 ||
-		amount > 999999 ||
+		amount > 10000000 ||
 		Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001
 	)
 		throw new ApiError(
 			400,
-			"Enter an amount between 0.01 and 999999 with at most two decimal places.",
+			"Enter an amount between 0.01 and 10000000 with at most two decimal places.",
 		);
 	let date = null;
 	if (body.date !== undefined) {

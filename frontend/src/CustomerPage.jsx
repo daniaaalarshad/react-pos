@@ -276,7 +276,7 @@ export default function CustomerPage() {
               name="amount"
               type="number"
               min="0.01"
-              max="999999"
+              max="10000000"
               step="0.01"
               defaultValue={editing?.amount}
               required
