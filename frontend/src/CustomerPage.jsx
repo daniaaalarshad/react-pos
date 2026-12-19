@@ -35,7 +35,7 @@ export default function CustomerPage() {
     try {
       const result = await api(`/customers/${id}`);
       setAccount(result);
-      document.title = `${result.customer.name} | Gurrai System`;
+      document.title = `${result.customer.name} | Rolling credit system`;
     } catch (error) {
       setError(error.message);
     } finally {
@@ -141,7 +141,7 @@ export default function CustomerPage() {
         </Link>
         <div className="page-heading">
           <div>
-            <div className="eyebrow">GURRAI SYSTEM / CUSTOMER ACCOUNT</div>
+            <div className="eyebrow">ROLLING CREDIT SYSTEM / CUSTOMER ACCOUNT</div>
             <h1>{account?.customer.name || "Customer account"}</h1>
             {account && (
               <p>

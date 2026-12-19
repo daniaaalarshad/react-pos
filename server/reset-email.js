@@ -33,7 +33,7 @@ export async function sendResetEmail(email, token, config) {
 		body: JSON.stringify({
 			sender: resetEmailSender(config.from),
 			to: [{ email }],
-			subject: "Reset your Gurrai System password",
+			subject: "Reset your Rolling credit system password",
 			textContent: `Use this link to choose a new password:\n\n${link}\n\nThis link expires in 30 minutes and can be used once. If you did not request it, ignore this email.`,
 		}),
 	});

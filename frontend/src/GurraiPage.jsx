@@ -25,7 +25,7 @@ export default function GurraiPage() {
     }
   }
   useEffect(() => {
-    document.title = "Gurrai System | D-POS";
+    document.title = "Rolling credit system | D-POS";
     refresh();
   }, []);
   function open(customer = null) {
@@ -58,7 +58,7 @@ export default function GurraiPage() {
     <main className="start-page gurrai-page">
       <div className="launcher-heading">
         <div className="eyebrow">D-POS</div>
-        <h1>Gurrai System</h1>
+        <h1>Rolling credit system</h1>
         <p>Your customers, all in one place.</p>
       </div>
       <section className="customer-panel" aria-labelledby="customers-title">
@@ -134,7 +134,7 @@ export default function GurraiPage() {
           </>
         ) : (
           <form onSubmit={save} key={formKey}>
-            <div className="eyebrow">GURRAI SYSTEM</div>
+            <div className="eyebrow">ROLLING CREDIT SYSTEM</div>
             <h2>Add customer</h2>
             <label>
               Name

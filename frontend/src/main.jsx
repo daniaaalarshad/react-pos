@@ -77,9 +77,16 @@ function StartPage() {
         <p>Select a workspace to get started.</p>
       </div>
       <nav className="main-menu-grid" aria-label="Main menu">
+        <Link className="launcher-button launcher-register" to={pagePaths.Home}>
+          <Monitor size={56} strokeWidth={1.5} />
+          <strong>POS</strong>
+          <span>
+            Open dashboard <ArrowRight size={18} />
+          </span>
+        </Link>
         <Link className="launcher-button" to="/gurrai">
           <Files size={56} strokeWidth={1.5} />
-          <strong>Gurrai System</strong>
+          <strong>Rolling credit system</strong>
           <span>
             Open workspace <ArrowRight size={18} />
           </span>
@@ -96,12 +103,12 @@ function GurraiSection({ title }) {
   return (
     <main className="start-page">
       <div className="launcher-heading">
-        <div className="eyebrow">GURRAI SYSTEM</div>
+        <div className="eyebrow">ROLLING CREDIT SYSTEM</div>
         <h1>{title}</h1>
         <p>This section is not configured yet.</p>
       </div>
       <Link className="primary" to="/gurrai">
-        <Files size={18} /> Gurrai System
+        <Files size={18} /> Rolling credit system
       </Link>
     </main>
   );

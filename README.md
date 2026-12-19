@@ -50,7 +50,7 @@ Official connection guide: https://aiven.io/docs/products/postgresql/howto/conne
 
 ## Navigation and build
 
-Routes: `/` (main menu: POS and Gurrai System), `/pos` (POS dashboard), `/register`, `/sales` (all recorded sales), `/overview`, `/products`, `/categories`, `/suppliers` (supplier management in POS), `/gurrai` (placeholder workspace). Unknown routes redirect home. Search and category filters use URL parameters. Browser Back/Forward and direct links work.
+Routes: `/` (main menu: POS and Rolling credit system), `/pos` (POS dashboard), `/register`, `/sales` (all recorded sales), `/overview`, `/products`, `/categories`, `/suppliers` (supplier management in POS), `/gurrai` (placeholder workspace). Unknown routes redirect home. Search and category filters use URL parameters. Browser Back/Forward and direct links work.
 
 ```sh
 pnpm -r test

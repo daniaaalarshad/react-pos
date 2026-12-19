@@ -44,7 +44,7 @@ export default function PasswordReset({ reset, onReset }) {
   return (
     <main className="start-page auth-page">
       <section className="modal auth-card">
-        <div className="eyebrow">GURRAI SYSTEM</div>
+        <div className="eyebrow">D-POS SYSTEM</div>
         <h1>{reset ? "Choose a new password" : "Forgot password?"}</h1>
         {message ? (
           <p role="status">{message}</p>

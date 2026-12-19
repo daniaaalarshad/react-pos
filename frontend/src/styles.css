@@ -1205,6 +1205,7 @@ tbody tr:last-child td {
   font-family: Manrope, sans-serif;
   font-size: 26px;
   letter-spacing: -0.6px;
+  text-align: center;
 }
 .launcher-button span {
   font-size: 13px;
@@ -1321,9 +1322,9 @@ tbody tr:last-child td {
 }
 .main-menu-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  width: min(100%, 408px);
+  width: min(100%, 840px);
 }
 .main-menu-grid .launcher-button {
   grid-column: auto;
